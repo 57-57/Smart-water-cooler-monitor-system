@@ -1,0 +1,18 @@
+{
+  "name": "Water Cooler \u2014 Four Parameter Simulation",
+  "author": "Adapted from supplied Water Cooler project",
+  "pins": [
+    "VCC",
+    "GND",
+    "TDS",
+    "TURB",
+    "PH",
+    "TEMP_A",
+    "RX",
+    "TX"
+  ],
+  "display": {
+    "width": 180,
+    "height": 240
+  }
+}
