@@ -1,0 +1,153 @@
+WATER HEALTH - FINAL WOKWI SIMULATION
+
+COMPLETE CONTENTS
+wokwi/sketch.ino
+wokwi/diagram.json
+wokwi/libraries.txt
+wokwi/monitor.h
+wokwi/control-protocol.h
+wokwi/water-cooler.chip.c
+wokwi/water-cooler.chip.json
+browser-controls/Water_Cooler_Controls.user.js
+
+This is the final browser-slider version, not the earlier touchscreen or
+separate HTML control page. It has a cooler illustration, ESP32, simulated
+sensor outputs, OLED and RGB indicator. Only four physical parameters are
+controlled. There is no buzzer or manual reset/acknowledgement button.
+
+USE YOUR EXISTING WORKING WOKWI PROJECT
+1. Extract this ZIP completely.
+2. In your Wokwi project, replace each of the seven matching files listed
+   under wokwi/ above. Keep the exact filenames. Add any missing file using
+   the editor's file menu. Copying each file's entire contents also works.
+3. Keep all seven files at the Wokwi project root, without a wokwi/ subfolder
+   inside the online editor. That folder only organises this download.
+4. In Tampermonkey, edit the existing Water Cooler - Wokwi Controls script.
+   Replace its full contents with browser-controls/Water_Cooler_Controls.user.js
+   and save. Enable one copy only. This is serial-control and local-link version 1.2.0.
+   If this version is already installed and working, keep it.
+5. Start the matching Dashboard V3 server, save Wokwi, refresh its page and press Play.
+6. Keep the SERIAL MONITOR tab selected and expanded in ordinary text mode.
+   Its input must be visible, with LF/newline enabled. diagram.json sets this.
+7. The panel above the circuit should say Serial control ready.
+8. Move a slider or click a scenario. It reports Applied to simulated sensors
+   only after the actual ESP32/cooler acknowledgement. The cooler and OLED
+   readings update at the next one-second sample.
+
+IF STARTING A NEW PROJECT
+Create an ESP32 Arduino project in Wokwi.
+Before replacing diagram.json, add a Custom Chip named water-cooler, language C,
+using the diagram editor's blue + button. This creates water-cooler.chip.c and
+water-cooler.chip.json. Replace both with the supplied files, then add/replace
+all other files as described above.
+Official custom-chip guide: https://docs.wokwi.com/chips-api/getting-started
+Custom-chip definition: https://docs.wokwi.com/chips-api/chip-json
+
+TAMPERMONKEY IS REQUIRED FOR THE SLIDER/SCENARIO PANEL
+Install/enable the supplied script for https://wokwi.com/projects/*.
+The userscript belongs in Tampermonkey, not in the Wokwi file tabs.
+The extension needs to be enabled while the Wokwi page is open. No separate
+background app, additional localhost controller or HTML control page is needed.
+The updated script forwards actual # TELEMETRY serial packets to Dashboard V3.
+Allow its localhost/127.0.0.1 request if Tampermonkey prompts.
+The slider panel uses Wokwi's Serial Monitor directly, so it does not wait for
+an MQTT/WebSocket connection to apply inputs.
+Dashboard V3 receives the actual ESP32 serial packets through the local link.
+MQTT remains available as an optional data route.
+
+FOUR INDEPENDENT SLIDERS
+TDS: 0-1000 mg/L, normal 100-300 mg/L
+Turbidity: 0-10 NTU, normal 0-1 NTU
+pH: 0-14, normal 6.5-8.5
+Temperature: 0-50 deg C, normal 5-30 deg C (demo operating band)
+Each slider changes only its selected parameter.
+All limits are inclusive: exactly at a lower or upper limit is normal.
+The custom chip updates four analog outputs; the ESP32 reads their ADC pins.
+Values are not assigned directly to the controller's displayed readings.
+The mappings are simulation substitutes rather than hardware calibrations.
+
+FIVE SCENARIO BUTTONS
+Normal water: TDS 200, turbidity 0.30, pH 7.2, temperature 15
+Dirty water: TDS 450, turbidity 6.50, pH 6.0, temperature 22
+High minerals: TDS 650, turbidity 0.40, pH 7.5, temperature 18
+Acidic water: TDS 240, turbidity 0.60, pH 4.8, temperature 20
+Cooling failure: TDS 220, turbidity 0.40, pH 7.3, temperature 38
+Units: mg/L, NTU, pH, deg C respectively.
+Clicking a scenario updates all four sliders and sends all four values together.
+Afterwards, individual sliders can change those preset values independently.
+The cosmetic cooler animation does not add drift or alter any parameter.
+
+MONITORING AND AUTOMATIC RECOVERY
+In-range variations remain NORMAL, even when held longer than 10 seconds.
+Each out-of-range parameter runs its own continuous monitoring timer.
+A brief excursion restored before 10 simulation seconds does not confirm an alert.
+10 continuous simulation seconds outside a limit confirms ATTENTION.
+Changing between two abnormal values keeps that parameter's timer running.
+Returning within limits resets that parameter's abnormal timer.
+Once attention has been confirmed, all readings must be normal for 5 stable
+simulation seconds to return to NORMAL automatically.
+No buzzer and no manual acknowledgement/reset control are present.
+Two simultaneous confirmed parameters recommend separate microbiological testing.
+Normal means within monitored limits, not certified drinking-water safety.
+
+MATCHING YOUR FINAL LOCALHOST DASHBOARD V3
+Use the matching Dashboard V3 ZIP, start py -3 server.py and keep it running.
+Local Wokwi link is selected automatically. Its receiver runs on localhost
+ports 8765-8775; userscript 1.2.0 finds it automatically.
+This sketch prints # TELEMETRY followed by its full, actual JSON sample.
+The first observed monitor packet is not forwarded, preventing an old buffered
+record from appearing as live. The next new sample starts the forwarding.
+The script footer then shows Dashboard link: sending actual ESP32 samples locally.
+The dashboard reads the same values, status, timers and health score as the ESP32.
+The local link does not depend on the public broker's WebSocket connection.
+Keep the Serial Monitor tab open and the simulation running.
+
+MQTT ALSO REMAINS AVAILABLE
+ESP32 broker: broker.emqx.io, MQTT port 1883
+Optional dashboard secure WebSocket address: wss://broker.emqx.io:8084/mqtt
+Telemetry topic: water-health/sit-demo-d44c7a91/telemetry
+Select Online MQTT broker in Dashboard Connection only if you want that route.
+The default Local Wokwi link needs no broker URL or topic changes.
+Health remains 100 - 25 points per confirmed abnormal parameter.
+
+DEMONSTRATION ORDER
+1. Select Normal water and connect the dashboard. Confirm normal/in limits.
+2. Vary all four sliders inside their normal bands and hold for 10 seconds:
+   no attention and no health deduction.
+3. Briefly raise TDS above 300 and restore it before 10 simulation seconds:
+   MONITORING clears without a confirmed incident.
+4. Select Dirty water and hold it for at least 10 simulation seconds:
+   TDS, turbidity and pH confirm attention; health becomes 25/100.
+5. Select Normal water and hold it for 5 stable simulation seconds:
+   recovery completes automatically.
+6. Demonstrate High minerals, Acidic water and Cooling failure separately.
+Use the simulation clock for timers, particularly if Wokwi runs slowly.
+
+IF INPUTS DO NOT APPLY
+- Keep Tampermonkey enabled and allow its script to run on the Wokwi project page.
+- Ensure only one Water Cooler - Wokwi Controls script is enabled.
+- Keep the simulation running, not paused, and the Serial Monitor input visible.
+- Clear any manually typed text from the Serial Monitor input.
+- Confirm all seven Wokwi files match this package.
+- Check the Serial Monitor for '# Input applied:' after moving a slider.
+No acknowledgement means the panel will not claim the change was applied.
+
+IF THE DASHBOARD HAS NO DATA IN LOCAL MODE
+Look for # TELEMETRY JSON lines in Wokwi and read the Dashboard link footer.
+Replace/save sketch.ino if the footer asks for full telemetry.
+Use userscript 1.2.0, allow its localhost/127.0.0.1 requests, and keep the
+new V3 server running on a port within 8765-8775. Keep Serial Monitor open.
+Wokwi still requires internet. The local receiver does not use the broker.
+
+IF YOU SELECT THE OPTIONAL ONLINE MQTT MODE
+Look for '# MQTT CONNECTED' and '# MQTT readings published' in Wokwi.
+Keep the dashboard broker/topic matched to the optional settings above.
+Readings that stop arriving are shown as stale by the dashboard.
+
+LOCAL DASHBOARD LINK TROUBLESHOOTING
+Only the new sketch.ino and userscript 1.2.0 are needed to update an already
+working circuit. The full seven Wokwi files are included for a fresh setup.
+If the footer asks for # TELEMETRY, replace/save sketch.ino and restart Wokwi.
+If no receiver is found, start the new V3 server and allow Tampermonkey's
+localhost/127.0.0.1 requests. Close duplicate dashboard servers/windows.
+No public WebSocket connection is used for the local link.
