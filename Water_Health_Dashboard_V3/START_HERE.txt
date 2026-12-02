@@ -1,0 +1,89 @@
+WATER HEALTH DASHBOARD V3 - LOCAL WOKWI LINK
+
+APPLY THIS CONNECTION FIX
+1. Stop the previous dashboard terminal with Ctrl+C.
+2. Extract this complete ZIP into a new folder.
+3. Open the extracted Water_Health_Dashboard_V3 folder containing server.py.
+4. In File Explorer's address bar, type cmd and press Enter.
+5. Run: py -3 server.py
+   If py is unavailable, use: python server.py
+6. A browser tab opens, normally at http://localhost:8765.
+   Use the exact address printed by the terminal. Keep the terminal open.
+7. The page must show V3 - LOCAL LINK. Local Wokwi link is selected by default
+   and connects automatically. No broker URL is needed in this mode.
+
+UPDATE YOUR SIMULATION AND TAMPERMONKEY
+Download the matching updated Water_Health_Wokwi_Final.zip.
+In your current Wokwi project, replace sketch.ino with wokwi/sketch.ino from
+that ZIP. Save the project. The diagram and other circuit files are included
+for a complete fresh setup, but the connection fix only needs sketch.ino.
+In Tampermonkey, edit Water Cooler - Wokwi Controls and replace its full
+contents with browser-controls/Water_Cooler_Controls.user.js from that ZIP.
+Save with Ctrl+S. The installed version must be 1.2.0. Enable one copy only.
+Allow its localhost/127.0.0.1 request if Tampermonkey prompts for permission.
+Refresh the saved Wokwi project, press Play, and keep the SERIAL MONITOR tab
+selected and expanded in ordinary text mode.
+
+EXPECTED RESULT
+Wokwi prints lines beginning # TELEMETRY followed by full JSON packets.
+The controls footer says: Dashboard link: sending actual ESP32 samples locally.
+The dashboard shows: Live from ESP32, with the same values/status as the OLED.
+The first monitor record is observed without forwarding; the next new sample
+starts the link. Allow a few seconds for receiver discovery and the first sample.
+
+HOW THE LOCAL LINK WORKS
+The ESP32 creates each packet, including values, state, confirmation timers,
+recovery timer, health score, baseline and limits. It prints that same packet
+to the Serial Monitor. Tampermonkey forwards it to this local Python receiver.
+The dashboard reads the packet from the same localhost server as its page.
+There are still only two demonstration windows: Wokwi and the dashboard.
+No extra HTML controller, hardware or application is added.
+The local link does not use the public MQTT broker or its WebSocket port.
+The ESP32 still publishes MQTT as before; Online MQTT broker remains an
+optional dashboard source if you choose it in Connection.
+Wokwi itself requires internet. The local data link needs no public broker.
+
+REQUIREMENTS
+Python 3.8 or newer, a modern browser, and Tampermonkey with the supplied script.
+No pip/Node packages or BAT files are needed.
+Close duplicate old dashboard servers/windows before starting this copy.
+If the default port is occupied, the server chooses one from 8766-8775.
+The userscript discovers receivers in 8765-8775 automatically.
+If choosing --port manually, keep it inside that range.
+
+IF THE DASHBOARD WAITS FOR DATA
+Check the message under Connection and the new Dashboard link line in Wokwi.
+- Update sketch.ino to emit # TELEMETRY: the old sketch is still running.
+- Install userscript 1.2.0: the old Tampermonkey script is still installed.
+- Start the V3 localhost server / allow localhost: the receiver cannot be found.
+Confirm script metadata includes @grant GM_xmlhttpRequest and @connect localhost
+and @connect 127.0.0.1. If Tampermonkey has restricted site access or its XHR
+security settings block localhost, allow these project/local receiver hosts.
+Keep the Wokwi simulation running and its Serial Monitor visible.
+Keep one Wokwi project running for this demonstration.
+Do not open index.html directly from File Explorer.
+
+PRESERVED FEATURES AND LOGIC
+Charcoal theme, four sensor cards, health score/history, four deduction bars,
+parameter history, baselines/timers, events, incidents, CSV and printable reports.
+TDS 100-300 mg/L, turbidity 0-1 NTU, pH 6.5-8.5, temperature 5-30 deg C.
+Limits shown in the dashboard come from the actual controller packet.
+In-range variation causes no attention or health deduction.
+10 continuous simulation seconds outside a limit confirms that parameter.
+All readings in range for 5 stable simulation seconds clears attention.
+Each confirmed abnormal parameter removes 25 health points.
+Missing/stale readings cannot confirm current normal health.
+No buzzer or manual reset/acknowledgement button is added.
+The dashboard does not generate substitute readings or calculate alarms itself.
+Normal means within the monitored limits, not certified drinking-water safety.
+
+STOP
+Export reports before closing: history is kept in the current browser session.
+Press Ctrl+C in the Python terminal to stop the receiver.
+On macOS/Linux, run python3 server.py instead.
+
+REFERENCE
+Tampermonkey officially supports requests to localhost via @connect and
+GM_xmlhttpRequest, dispatched by its extension background context:
+https://www.tampermonkey.net/documentation.php?locale=en&q=connect
+https://www.tampermonkey.net/documentation.php?locale=en&q=GM_xmlhttpRequest
